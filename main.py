@@ -12,14 +12,14 @@ the fastest payoff: the neighbor I blamed does not exist.
 import os
 
 EXCUSE = (
-    "Sorry, my phone was charging in the kitchen, I heard the alarm "
-    "through the wall, blamed my neighbor, and rolled over. I live alone."
+    "Mmph, sorry — phone was charging in the kitchen, alarm came through "
+    "the wall, I blamed my neighbor and rolled over. I live alone."
 )
 
 
 def candidate_paths():
     paths = []
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    output_dir = (os.environ.get("MAKEFUN_OUTPUT_DIR") or "").strip()
     if output_dir:
         paths.append(os.path.join(output_dir, "entry.txt"))
     paths.append(os.path.join("/output", "entry.txt"))
@@ -28,8 +28,17 @@ def candidate_paths():
     return paths
 
 
+def normalized_excuse():
+    """Collapse any stray whitespace so the entry is always one clean line."""
+    excuse = " ".join(EXCUSE.split())
+    if not 1 <= len(excuse) <= 140:
+        raise ValueError(f"excuse must be 1-140 characters, got {len(excuse)}")
+    return excuse
+
+
 def main():
-    data = (EXCUSE + "\n").encode("utf-8")
+    # Fixed "\n" (not os.linesep) keeps the bytes identical on every run.
+    data = (normalized_excuse() + "\n").encode("utf-8")
     last_error = None
     for path in candidate_paths():
         try:
